@@ -1,101 +1,109 @@
-# Analítica del aprendizaje con agentes de IA para docentes
+🇺🇸 English | 🇪🇸 [Español](README.es.md)
 
-> *EN: A 4-stage, human-in-the-loop AI agent pipeline (Prepare → Process → Analyze → Visualize) that turns scattered course files into an anonymized dataset, a statistical report and an offline interactive dashboard for university teachers.*
+# Learning Analytics with AI Agents for Teachers
 
-**Un docente sin conocimientos de programación entrega los archivos sueltos de su materia y, conversando con un asistente de IA, obtiene una base depurada y anonimizada, un análisis con hipótesis contrastadas y un tablero interactivo que se abre con doble clic.**
+> A 4-stage, human-in-the-loop AI agent pipeline (Prepare → Process → Analyze → Visualize) that turns scattered course files into an anonymized dataset, a statistical report and an offline interactive dashboard for university teachers.
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346?style=flat-square) ![python-docx](https://img.shields.io/badge/python--docx-2B579A?style=flat-square) ![matplotlib](https://img.shields.io/badge/matplotlib-11557C?style=flat-square) ![Claude Code / Agent Skills](https://img.shields.io/badge/Claude%20Code%20%2F%20Agent%20Skills-D97757?style=flat-square&logo=anthropic&logoColor=white) ![HTML offline](https://img.shields.io/badge/HTML%20offline-E34F26?style=flat-square&logo=html5&logoColor=white) ![Licencia MIT](https://img.shields.io/badge/Licencia%20MIT-yellow?style=flat-square)
+**A teacher with no programming background hands over the loose files from their course and, by chatting with an AI assistant, gets a clean, anonymized dataset, an analysis with tested hypotheses and an interactive dashboard that opens with a double click.**
+
+[![Live demo](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-open%20the%20dashboard-1fa98a?style=for-the-badge)](https://iafacilbo.github.io/analitica-aprendizaje-docentes/)
+
+> 🔗 **Live demo:** https://iafacilbo.github.io/analitica-aprendizaje-docentes/ (fictitious course, 100% synthetic data)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![openpyxl](https://img.shields.io/badge/openpyxl-217346?style=flat-square) ![python-docx](https://img.shields.io/badge/python--docx-2B579A?style=flat-square) ![matplotlib](https://img.shields.io/badge/matplotlib-11557C?style=flat-square) ![Claude Code / Agent Skills](https://img.shields.io/badge/Claude%20Code%20%2F%20Agent%20Skills-D97757?style=flat-square&logo=anthropic&logoColor=white) ![Offline HTML](https://img.shields.io/badge/Offline%20HTML-E34F26?style=flat-square&logo=html5&logoColor=white) ![MIT License](https://img.shields.io/badge/MIT%20License-yellow?style=flat-square)
 
 ---
 
-## Problema
+## Problem
 
-Los docentes universitarios acumulan la información de un curso en archivos heterogéneos: lista oficial de matrícula, planillas de notas con escalas distintas, asistencia en CSV, exportaciones de Moodle, cuestionarios en línea. Integrarlos a mano es lento, propenso a errores y casi siempre expone datos personales de estudiantes. El resultado: la analítica del aprendizaje queda fuera del alcance del docente promedio, o se hace pegando datos reales en un chat de IA sin control.
+University teachers accumulate course information in heterogeneous files: the official enrollment list, grade sheets with different scales, attendance in CSV, Moodle exports, online quizzes. Merging them by hand is slow, error-prone and almost always exposes students' personal data. As a result, learning analytics stays out of reach for the average teacher, or is done by pasting real data into an AI chat with no control.
 
-## Solución
+## Solution
 
-Un sistema de **5 skills de agente** (4 etapas + 1 orquestador maestro) diseñado para talleres de posgrado de la **Universidad Católica Boliviana (UCB)**. El modelo de lenguaje **conversa y pide aprobación**; los cálculos los hacen **programas Python deterministas y probados**, que el agente ejecuta pero nunca reescribe.
+A system of **5 agent skills** (4 stages + 1 master orchestrator) designed for postgraduate workshops at the **Universidad Católica Boliviana (UCB)**. The language model **converses and asks for approval**; the calculations are done by **deterministic, tested Python programs** that the agent runs but never rewrites.
 
-| Etapa | Skill | Qué hace | Entregable |
+| Stage | Skill | What it does | Deliverable |
 |---|---|---|---|
-| 1 · Preparar | `ucb-preparar-datos` | Descubre, clasifica e integra archivos dispersos sin alterar ningún valor original | `BASE_INTEGRADA.xlsx` |
-| 2 · Procesar | `ucb-procesar-datos` | Limpia tipos, unifica escalas, imputa vacíos, separa abandonos y **anonimiza** (códigos EST-xx) | `BASE_DATOS_DEPURADA.xlsx` |
-| 3 · Analizar | `ucb-analizar-datos` | Indicadores, correlaciones, contraste de hipótesis, perfiles de estudiantes y hallazgos con evidencia | `RESULTADOS_ANALISIS.xlsx` + informe Word |
-| 4 · Visualizar | `ucb-visualizar-datos` | Tablero de 3 pestañas (visión general, hipótesis y hallazgos, plan de intervención) en un único HTML sin internet | `DASHBOARD_ANALISIS.html` |
-| Maestro | `analitica-aprendizaje` | Orquesta las 4 etapas en orden, con todas las pausas de aprobación docente | Ciclo completo |
+| 1 · Prepare | `ucb-preparar-datos` | Discovers, classifies and merges scattered files without altering any original value | `BASE_INTEGRADA.xlsx` |
+| 2 · Process | `ucb-procesar-datos` | Cleans types, unifies scales, imputes gaps, separates dropouts and **anonymizes** (EST-xx codes) | `BASE_DATOS_DEPURADA.xlsx` |
+| 3 · Analyze | `ucb-analizar-datos` | Indicators, correlations, hypothesis testing, student profiles and findings backed by evidence | `RESULTADOS_ANALISIS.xlsx` + Word report |
+| 4 · Visualize | `ucb-visualizar-datos` | 3-tab dashboard (overview, hypotheses and findings, intervention plan) in a single HTML file that needs no internet | `DASHBOARD_ANALISIS.html` |
+| Master | `analitica-aprendizaje` | Orchestrates the 4 stages in order, with all the teacher-approval pauses | Full cycle |
 
-### Principios de diseño
+### Design principles
 
-- **Pausas obligatorias:** el agente se detiene y espera la aprobación del docente antes de cada cambio.
-- **Determinismo:** las cifras salen de `scripts/`; el LLM no calcula ni "completa" números.
-- **Privacidad por diseño:** los originales son de solo lectura, el trabajo se genera en una carpeta `-REV` y los nombres se reemplazan por códigos antes del análisis.
-- **Trazabilidad:** cada etapa produce un reporte de verificación e incidencias.
+- **Mandatory pauses:** the agent stops and waits for the teacher's approval before every change.
+- **Determinism:** figures come from `scripts/`; the LLM does not calculate or "fill in" numbers.
+- **Privacy by design:** originals are read-only, work is generated in a `-REV` folder and names are replaced with codes before analysis.
+- **Traceability:** every stage produces a verification and incident report.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    D["Docente<br/>(conversación)"] <--> M["Skill maestro<br/>/analitica-aprendizaje"]
-    M --> E1["Etapa 1 · Preparar<br/>BASE_INTEGRADA.xlsx"]
-    E1 -->|"aprobación"| E2["Etapa 2 · Procesar<br/>depura + anonimiza"]
-    E2 -->|"aprobación"| E3["Etapa 3 · Analizar<br/>hipótesis + perfiles"]
-    E3 -->|"aprobación"| E4["Etapa 4 · Visualizar<br/>DASHBOARD_ANALISIS.html"]
-    subgraph Deterministas["Programas Python probados"]
-        S1["scripts/ etapa 1"]
-        S2["scripts/ etapa 2"]
-        S3["scripts/ etapa 3"]
-        S4["scripts/ etapa 4"]
+    D["Teacher<br/>(conversation)"] <--> M["Master skill<br/>/analitica-aprendizaje"]
+    M --> E1["Stage 1 · Prepare<br/>BASE_INTEGRADA.xlsx"]
+    E1 -->|"approval"| E2["Stage 2 · Process<br/>clean + anonymize"]
+    E2 -->|"approval"| E3["Stage 3 · Analyze<br/>hypotheses + profiles"]
+    E3 -->|"approval"| E4["Stage 4 · Visualize<br/>DASHBOARD_ANALISIS.html"]
+    subgraph Deterministic["Tested Python programs"]
+        S1["scripts/ stage 1"]
+        S2["scripts/ stage 2"]
+        S3["scripts/ stage 3"]
+        S4["scripts/ stage 4"]
     end
-    E1 -.ejecuta.-> S1
-    E2 -.ejecuta.-> S2
-    E3 -.ejecuta.-> S3
-    E4 -.ejecuta.-> S4
+    E1 -.runs.-> S1
+    E2 -.runs.-> S2
+    E3 -.runs.-> S3
+    E4 -.runs.-> S4
 ```
 
-## Capturas
+## Screenshots
 
-Tablero generado por la Etapa 4 con un **curso ficticio** (datos sintéticos de `ejemplos/`):
+Dashboard generated by Stage 4 for a **fictitious course** (synthetic data from `ejemplos/`):
 
-![Tablero de analítica — visión general](docs/capturas/tablero-vision-general.png)
+![Learning analytics dashboard — overview](docs/capturas/dashboard-overview-en.png)
 
-Puedes abrir el tablero de ejemplo completo: [`docs/demo/DASHBOARD_ANALISIS_ejemplo.html`](docs/demo/DASHBOARD_ANALISIS_ejemplo.html) (descárgalo y ábrelo con doble clic).
+**▶ [Open the live interactive dashboard](https://iafacilbo.github.io/analitica-aprendizaje-docentes/)** (GitHub Pages, nothing to install; English and Spanish versions). You can also download the standalone file: [`docs/demo/DASHBOARD_ANALISIS_ejemplo.html`](docs/demo/DASHBOARD_ANALISIS_ejemplo.html) (Spanish) and open it with a double click.
 
-## Resultados
+## Results
 
-- Usado como material central de **dos talleres de posgrado en la UCB** (analítica del aprendizaje con agentes de IA, noviembre de 2026): los participantes prepararon registros académicos, los analizaron y construyeron tableros.
-- El instalador ejecuta una **prueba de extremo a extremo** de las 4 etapas con datos sintéticos (Preparar → Procesar → Analizar → Visualizar) y verifica cada entregable.
-- Tablero autónomo de ~34 KB que se abre sin internet ni servidor.
+- Used as the core material for **two postgraduate workshops at UCB** (learning analytics with AI agents, November 2026): participants prepared academic records, analyzed them and built dashboards.
+- The installer runs an **end-to-end test** of the 4 stages with synthetic data (Prepare → Process → Analyze → Visualize) and verifies every deliverable.
+- Self-contained dashboard of ~34 KB that opens with no internet or server.
 
-## Mi rol
+## My role
 
-Diseño pedagógico y técnico completo: definición de las etapas y pausas de control, especificación de cada `SKILL.md`, programas Python, casos prácticos de los talleres y generadores de datos de prueba.
+Complete pedagogical and technical design: definition of the stages and control pauses, specification of each `SKILL.md`, Python programs, workshop case studies and test-data generators.
 
-## Cómo ejecutarlo
+## How to run it
 
-Requisitos: Python 3.10+ y un asistente compatible con skills/`AGENTS.md` (Claude Code, Google Antigravity u otro).
+Requirements: Python 3.10+ and an assistant that supports skills/`AGENTS.md` (Claude Code, Google Antigravity or similar).
 
 ```bash
 pip install openpyxl python-docx matplotlib
-python3 AGENTES/instalar.py        # registra las skills y corre la prueba de extremo a extremo
+python3 AGENTES/instalar.py        # registers the skills and runs the end-to-end test
 ```
 
-Luego, en el chat del asistente:
+Then, in the assistant's chat:
 
 ```
 /analitica-aprendizaje
 ```
 
-Para probar solo el tablero con datos inventados:
+To try only the dashboard with made-up data:
 
 ```bash
 python3 AGENTES/ucb-visualizar-datos/ejemplos/crear_resultados_de_prueba.py /tmp/demo
 python3 AGENTES/ucb-visualizar-datos/scripts/visualizar.py CURSO-PRUEBA --raiz /tmp/demo
 ```
 
-> **Datos:** este repositorio no contiene datos reales de estudiantes. Todos los nombres y cifras de `ejemplos/` y `docs/` son sintéticos.
+> **Data:** this repository contains no real student data. All names and figures in `ejemplos/` and `docs/` are synthetic.
 
-## Autor
+> **Note:** the agent skills, scripts and prompts are written in Spanish, because they were built for Spanish-speaking university teachers.
 
-**Ivan Fabricio Pedraza Araujo** — IA aplicada a educación y automatización · [IA FACIL BOLIVIA](https://github.com/iafacilbo) · Docente de posgrado UCB.
+## Author
 
-Licencia: [MIT](LICENSE).
+**Ivan Fabricio Pedraza Araujo** — Applied AI for education and automation · [IA FACIL BOLIVIA](https://github.com/iafacilbo) · UCB postgraduate lecturer.
+
+License: [MIT](LICENSE).
